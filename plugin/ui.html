@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --ink: #1d1d1b; --muted: #8a8a8a; --line: #ececec; --bg: #ffffff; --soft: #f7f7f7;
+    --accent: #f4c41b; --navy: #2b2f6b; --ok: #2e9e5b; --err: #e5484d; --r: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 "Onest", Inter, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 16px 10px; }
+  .brand { display: flex; align-items: center; justify-content: space-between; }
+  .brand b { font-size: 15px; letter-spacing: -0.2px; }
+  .brand small { color: var(--muted); }
+  .steps { display: flex; gap: 4px; margin-top: 10px; }
+  .steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+  .steps span.on { background: var(--ink); }
+  .steps span.cur { background: var(--accent); }
+  main { padding: 16px 16px 96px; }
+  h2 { font-size: 18px; margin: 0 0 4px; letter-spacing: -0.3px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  label.f { display: block; font-weight: 600; margin: 14px 0 6px; }
+  label.f small { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=url], input[type=password], textarea, select {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; color: inherit; background: #fff;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; cursor: pointer; background: #fff; }
+  .card:hover { border-color: #cfcfcf; }
+  .card.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .card b { display: block; }
+  .card small { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); border-radius: 100px; padding: 5px 11px; cursor: pointer; background: #fff; font: inherit; }
+  .chip.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip .dot { display: inline-block; width: 6px; height: 6px; border-radius: 6px; background: var(--ok); margin-left: 6px; vertical-align: middle; }
+  .group { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 6px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .sec-list { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .sec-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: #fff; }
+  .sec-item:last-child { border-bottom: 0; }
+  .sec-item .n { width: 20px; color: var(--muted); }
+  .sec-item .t { flex: 1; }
+  .icon { border: 0; background: var(--soft); border-radius: 8px; width: 26px; height: 26px; cursor: pointer; font: inherit; }
+  .icon:hover { background: var(--line); }
+  .btn { white-space: nowrap; border: 0; border-radius: 100px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; background: var(--ink); color: #fff; }
+  .btn.ghost { background: var(--soft); color: var(--ink); }
+  .btn.accent { background: var(--accent); color: var(--ink); }
+  .btn.small { padding: 7px 12px; font-weight: 500; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 16px; display: flex; gap: 8px; justify-content: space-between; }
+  .note { background: var(--soft); border-radius: var(--r); padding: 10px 12px; color: #555; margin: 12px 0; }
+  .note.warn { background: #fff6d6; color: #6b5400; }
+  .note.err { background: #fde8e8; color: #9b1c1c; }
+  .note.ok { background: #e6f5ec; color: #1d6b3f; }
+  .sec-edit { border: 1px solid var(--line); border-radius: var(--r); padding: 12px; margin-bottom: 12px; }
+  .sec-edit .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .sec-edit .head b { font-size: 14px; }
+  .fld { margin-top: 8px; }
+  .fld span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 300px; overflow: auto; }
+  .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; background: var(--soft); }
+  .grid img.sel { border-color: var(--accent); }
+  .tabs { display: flex; gap: 4px; margin: 8px 0; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .muted { color: var(--muted); }
+  a { color: var(--navy); }
+  .check { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
+  .thumb { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--soft); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div><b>Perla Landing Builder</b><br /><small id="fileName"></small></div>
+    <button class="icon" id="gear" title="Налаштування">⚙</button>
+  </div>
+  <div class="steps" id="steps"></div>
+</header>
+<main id="app"></main>
+<footer id="footer"></footer>
+
+<script>
+// ---------------------------------------------------------------------------
+// Стан
+const STEPS = ["topic", "reference", "content", "destination", "copy", "images", "done"];
+const STEP_TITLES = { topic: "Тематика", reference: "Референс", content: "Контент", destination: "Куди додати", copy: "Копірайт", images: "Зображення", done: "Готово" };
+
+const state = {
+  step: "topic",
+  settings: { serverUrl: "", token: "" },
+  config: null,
+  pages: [],
+  templates: [],
+  fileName: "",
+  brief: {
+    landingType: "main", products: [], topic: "", offerName: "", audience: "", language: "uk",
+    referenceUrl: "", referenceTakes: ["структура"], referenceNotes: "", referenceText: "", referenceFrameName: "",
+    sections: [], price: "", oldPrice: "", discount: "", keyMessages: "", contentWishes: "", avoid: "",
+  },
+  destination: { pageId: "", newPageName: "Лендинги", formats: ["desktop", "mobile"], theme: "light", exportDoc: true, gdocFolderId: "" },
+  landing: null,
+  warnings: [],
+  images: {},           // sectionIndex -> { source: "drive"|"ai", fileId?, url?, preview }
+  imageUi: {},          // sectionIndex -> { tab, folder, library: [], loading, prompt, aspect, task, results: [] }
+  busy: "",
+  error: "",
+  result: null,
+};
+
+// ---------------------------------------------------------------------------
+// Утиліти
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = Boolean(v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of children.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+  }
+  return el;
+}
+
+function post(msg) { parent.postMessage({ pluginMessage: msg }, "*"); }
+
+function base() { return state.settings.serverUrl.replace(/\/+$/, ""); }
+
+async function api(path, opts) {
+  const o = opts || {};
+  const res = await fetch(base() + path, {
+    method: o.method || (o.body ? "POST" : "GET"),
+    headers: Object.assign({ "x-perla-token": state.settings.token }, o.body ? { "content-type": "application/json" } : {}),
+    body: o.body ? JSON.stringify(o.body) : undefined,
+  });
+  if (o.raw) {
+    if (!res.ok) throw new Error(`Не вдалося завантажити зображення (${res.status})`);
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Помилка сервера (${res.status})`);
+  return data;
+}
+
+function mediaUrl(path) {
+  const sep = path.includes("?") ? "&" : "?";
+  return `${base()}${path}${sep}token=${encodeURIComponent(state.settings.token)}`;
+}
+
+let draftTimer;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => post({ type: "save-draft", draft: { brief: state.brief, destination: state.destination, landing: state.landing } }), 400);
+}
+
+function bind(obj, key, onChange) {
+  return (e) => { obj[key] = e.target.value; saveDraft(); footer(); if (onChange) onChange(); };
+}
+
+function setStep(step) { state.step = step; state.error = ""; render(); window.scrollTo(0, 0); }
+
+function sectionLabel(type) { return (state.config && state.config.sectionTypes[type] && state.config.sectionTypes[type].label) || type; }
+
+async function run(label, fn) {
+  state.busy = label; state.error = ""; render();
+  try { await fn(); } catch (e) { state.error = e.message || String(e); }
+  state.busy = ""; render();
+}
+
+// ---------------------------------------------------------------------------
+// Екрани
+
+function viewSettings() {
+  const s = state.settings;
+  return [
+    h("h2", null, "Налаштування"),
+    h("p", { class: "lead" }, "Адреса сервера команди та токен — їх видає адміністратор. Зберігаються лише на цьому комп’ютері."),
+    h("label", { class: "f" }, "Адреса API"),
+    h("input", { type: "url", placeholder: "https://perla-landings.example.com", value: s.serverUrl, oninput: (e) => (s.serverUrl = e.target.value) }),
+    h("label", { class: "f" }, "Токен команди"),
+    h("input", { type: "password", value: s.token, oninput: (e) => (s.token = e.target.value) }),
+    state.templates.length
+      ? h("div", { class: "note ok" }, `У файлі знайдено шаблонів секцій: ${state.templates.length}. Вони мають пріоритет над вбудованими.`)
+      : h("div", { class: "note" }, "Шаблонів секцій у цьому файлі немає — макет збирається вбудованим білдером на токенах «Design System». Щоб дизайнерки могли налаштувати вигляд кожної секції, створіть сторінку шаблонів."),
+    h("button", { class: "btn ghost small", onclick: () => run("Створюю сторінку шаблонів…", createTemplates), disabled: !state.config }, "Створити сторінку «🧩 Perla templates»"),
+  ];
+}
+
+function viewTopic() {
+  const b = state.brief;
+  const cfg = state.config;
+  const types = Object.entries(cfg.landingTypes).map(([id, t]) =>
+    h("div", { class: "card" + (b.landingType === id ? " sel" : ""), onclick: () => { b.landingType = id; b.sections = t.sections.slice(); saveDraft(); render(); } },
+      h("b", null, t.label), h("small", null, `${t.sections.length} секцій`)));
+
+  const byCat = {};
+  for (const p of cfg.products) (byCat[p.category] = byCat[p.category] || []).push(p);
+  const products = Object.entries(byCat).map(([cat, list]) => [
+    h("div", { class: "group" }, cat),
+    h("div", { class: "chips" }, list.map((p) =>
+      h("button", { class: "chip" + (b.products.includes(p.id) ? " sel" : ""), title: p.hasFacts ? "Є перевірені факти для копірайту" : "Фактів немає — дозування стануть плейсхолдерами",
+        onclick: () => { b.products = b.products.includes(p.id) ? b.products.filter((x) => x !== p.id) : b.products.concat(p.id); saveDraft(); render(); } },
+        p.name, p.hasFacts ? h("span", { class: "dot" }) : null))),
+  ]);
+
+  return [
+    h("h2", null, "1. Тематика ленда"),
+    h("p", { class: "lead" }, "Що продаємо і з якого приводу."),
+    h("label", { class: "f" }, "Тип лендингу"),
+    h("div", { class: "cards" }, types),
+    h("label", { class: "f" }, "Продукти ", h("small", null, "· зелена крапка — є перевірені legal-факти")),
+    products,
+    h("label", { class: "f" }, "Тема / інфопривід"),
+    h("textarea", { placeholder: "Напр.: новорічний набір «Знайомство із Perla Helsa», зимова підтримка імунітету", value: b.topic, oninput: bind(b, "topic") }),
+    h("div", { class: "row" },
+      h("div", null, h("label", { class: "f" }, "Назва набору / оффера"), h("input", { type: "text", value: b.offerName, oninput: bind(b, "offerName") })),
+      h("div", null, h("label", { class: "f" }, "Мова"), h("select", { onchange: bind(b, "language") },
+        [["uk", "Українська"], ["pl", "Polski"], ["en", "English"]].map(([v, l]) => h("option", { value: v, selected: b.language === v }, l))))),
+    h("label", { class: "f" }, "Аудиторія"),
+    h("input", { type: "text", placeholder: "Напр.: жінки 25–45, офісна робота, мало сонця і риби", value: b.audience, oninput: bind(b, "audience") }),
+  ];
+}
+
+function viewReference() {
+  const b = state.brief;
+  const takes = ["структура", "кути подачі", "тон", "оффер і механіка"];
+  return [
+    h("h2", null, "2. Референс"),
+    h("p", { class: "lead" }, "Посилання на сайт-конкурента, наш попередній ленд або фрейм у Figma. Текст референсу не копіюється — береться структура і подача."),
+    h("label", { class: "f" }, "Посилання"),
+    h("input", { type: "url", placeholder: "https://… або посилання на фрейм Figma", value: b.referenceUrl, oninput: bind(b, "referenceUrl") }),
+    h("div", { class: "row", style: "margin-top:8px" },
+      h("button", { class: "btn ghost small", onclick: () => {
+        const m = /node-id=([0-9]+-[0-9]+)/.exec(b.referenceUrl || "");
+        post({ type: "extract-reference", nodeId: m ? m[1].replace("-", ":") : null });
+      } }, "Взяти текст з фрейму Figma (виділення або посилання)")),
+    b.referenceFrameName ? h("div", { class: "note ok" }, `Референс з Figma: «${b.referenceFrameName}» — ${b.referenceText.split("\n").length} рядків тексту`) : null,
+    h("label", { class: "f" }, "Що взяти з референсу"),
+    h("div", { class: "chips" }, takes.map((t) =>
+      h("button", { class: "chip" + (b.referenceTakes.includes(t) ? " sel" : ""), onclick: () => {
+        b.referenceTakes = b.referenceTakes.includes(t) ? b.referenceTakes.filter((x) => x !== t) : b.referenceTakes.concat(t); saveDraft(); render();
+      } }, t))),
+    h("label", { class: "f" }, "Коментар до референсу"),
+    h("textarea", { placeholder: "Напр.: подобається блок «Ти це вже гуглила?» і порівняльна таблиця", value: b.referenceNotes, oninput: bind(b, "referenceNotes") }),
+  ];
+}
+
+function viewContent() {
+  const b = state.brief;
+  const cfg = state.config;
+  if (!b.sections.length) b.sections = cfg.landingTypes[b.landingType].sections.slice();
+  const move = (i, d) => { const s = b.sections; const j = i + d; if (j < 0 || j >= s.length) return; [s[i], s[j]] = [s[j], s[i]]; saveDraft(); render(); };
+  const missing = Object.keys(cfg.sectionTypes).filter((t) => !b.sections.includes(t));
+  return [
+    h("h2", null, "3. Побажання по контенту"),
+    h("p", { class: "lead" }, "Блоки, оффер і головні меседжі."),
+    h("label", { class: "f" }, "Блоки лендингу ", h("small", null, "· порядок як на сторінці")),
+    h("div", { class: "sec-list" }, b.sections.map((t, i) =>
+      h("div", { class: "sec-item" },
+        h("span", { class: "n" }, i + 1), h("span", { class: "t" }, sectionLabel(t)),
+        h("button", { class: "icon", title: "Вище", onclick: () => move(i, -1) }, "↑"),
+        h("button", { class: "icon", title: "Нижче", onclick: () => move(i, 1) }, "↓"),
+        h("button", { class: "icon", title: "Прибрати", onclick: () => { b.sections.splice(i, 1); saveDraft(); render(); } }, "✕")))),
+    missing.length ? h("div", { class: "chips", style: "margin-top:8px" }, missing.map((t) =>
+      h("button", { class: "chip", onclick: () => { b.sections.push(t); saveDraft(); render(); } }, "+ " + sectionLabel(t)))) : null,
+    h("div", { class: "row" },
+      h("div", null, h("label", { class: "f" }, "Ціна"), h("input", { type: "text", placeholder: "1 690 ₴", value: b.price, oninput: bind(b, "price") })),
+      h("div", null, h("label", { class: "f" }, "Стара ціна"), h("input", { type: "text", placeholder: "2 490 ₴", value: b.oldPrice, oninput: bind(b, "oldPrice") })),
+      h("div", null, h("label", { class: "f" }, "Знижка / промо"), h("input", { type: "text", placeholder: "- 800 ₴", value: b.discount, oninput: bind(b, "discount") }))),
+    h("label", { class: "f" }, "Ключові меседжі"),
+    h("textarea", { placeholder: "Що читачка має винести з ленду", value: b.keyMessages, oninput: bind(b, "keyMessages") }),
+    h("label", { class: "f" }, "Побажання по контенту"),
+    h("textarea", { placeholder: "Напр.: додати блок про розіграш, у FAQ — питання про вагітність, соцдоказ 150 000+ клієнтів", value: b.contentWishes, oninput: bind(b, "contentWishes") }),
+    h("label", { class: "f" }, "Чого уникати"),
+    h("textarea", { placeholder: "Напр.: не згадувати конкурентів, без «чорної п’ятниці»", value: b.avoid, oninput: bind(b, "avoid") }),
+  ];
+}
+
+function viewDestination() {
+  const d = state.destination;
+  if (!d.pageId) d.pageId = state.currentPageId || "__new__";
+  const fmt = (f, label) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: d.formats.includes(f), onchange: (e) => {
+    d.formats = e.target.checked ? d.formats.concat(f) : d.formats.filter((x) => x !== f); saveDraft(); render();
+  } }), label);
+  const themes = [["light", "Світла", "білий фон, чорний CTA"], ["navy", "Main Blue", "як «Знайомство із Perla Helsa»"], ["berry", "Giveaway", "бордова, для розіграшів"]];
+  return [
+    h("h2", null, "4. Куди додати макет"),
+    h("p", { class: "lead" }, `Файл: ${state.fileName}. Макет з’явиться праворуч від наявних фреймів, копірайт — окремим фреймом поруч.`),
+    h("label", { class: "f" }, "Сторінка"),
+    h("select", { onchange: (e) => { d.pageId = e.target.value; saveDraft(); render(); } },
+      state.pages.map((p) => h("option", { value: p.id, selected: d.pageId === p.id }, p.name)),
+      h("option", { value: "__new__", selected: d.pageId === "__new__" }, "+ Нова сторінка…")),
+    d.pageId === "__new__" ? h("input", { type: "text", style: "margin-top:8px", value: d.newPageName, oninput: bind(d, "newPageName") }) : null,
+    h("label", { class: "f" }, "Формати"),
+    fmt("desktop", "Desktop 1920"), fmt("mobile", "Mobile 390"),
+    h("label", { class: "f" }, "Тема"),
+    h("div", { class: "cards" }, themes.map(([id, name, hint]) =>
+      h("div", { class: "card" + (d.theme === id ? " sel" : ""), onclick: () => { d.theme = id; saveDraft(); render(); } }, h("b", null, name), h("small", null, hint)))),
+    h("label", { class: "f" }, "Копірайт для legal review"),
+    h("label", { class: "check" }, h("input", { type: "checkbox", checked: d.exportDoc, disabled: !state.config.integrations.drive, onchange: (e) => { d.exportDoc = e.target.checked; saveDraft(); } }),
+      "Створити Google Doc з таблицею правок"),
+    d.exportDoc ? h("input", { type: "text", placeholder: state.config.integrations.gdocFolder ? "ID папки Drive (необов’язково — є папка за замовчуванням)" : "ID папки Google Drive", value: d.gdocFolderId, oninput: bind(d, "gdocFolderId") }) : null,
+  ];
+}
+
+function sectionEditor(sec, i) {
+  const L = state.landing;
+  const field = (key, label, multiline) => h("div", { class: "fld" }, h("span", null, label),
+    h(multiline ? "textarea" : "input", { type: "text", value: sec[key] || "", oninput: (e) => { sec[key] = e.target.value; saveDraft(); } }));
+  const visible = ["badge", "title", "subtitle", "body", "cta", "price", "old_price", "discount", "note"];
+  const labels = { badge: "Бейдж", title: "Заголовок", subtitle: "Підзаголовок", body: "Текст", cta: "CTA", price: "Ціна", old_price: "Стара ціна", discount: "Знижка", note: "Підпис / дисклеймер" };
+  const instr = { value: "" };
+  return h("div", { class: "sec-edit" },
+    h("div", { class: "head" }, h("b", null, `${i + 1}. ${sectionLabel(sec.type)}`),
+      h("button", { class: "btn ghost small", onclick: () => run(`Переписую «${sectionLabel(sec.type)}»…`, async () => {
+        const r = await api("/api/copy/section", { body: { brief: briefPayload(), landing: L, index: i, instruction: instr.value } });
+        L.sections[i] = r.section; saveDraft();
+      }) }, "↻ Переписати")),
+    h("input", { type: "text", placeholder: "Що змінити (необов’язково): коротше, більше про сон…", oninput: (e) => (instr.value = e.target.value) }),
+    visible.filter((k) => sec[k] || k === "title").map((k) => field(k, labels[k], k === "body" || k === "note" || k === "subtitle")),
+    sec.bullets && sec.bullets.length ? h("div", { class: "fld" }, h("span", null, "Буліти (кожен з нового рядка)"),
+      h("textarea", { value: sec.bullets.join("\n"), oninput: (e) => { sec.bullets = e.target.value.split("\n").filter(Boolean); saveDraft(); } })) : null,
+    sec.items && sec.items.length ? h("div", { class: "fld" }, h("span", null, "Картки: заголовок | текст | мета (кожна з нового рядка)"),
+      h("textarea", { style: "min-height:120px", value: sec.items.map((it) => [it.title, it.text, it.meta].join(" | ")).join("\n"),
+        oninput: (e) => { sec.items = e.target.value.split("\n").filter(Boolean).map((l) => { const [title, text, meta] = l.split("|").map((x) => (x || "").trim()); return { title: title || "", text: text || "", meta: meta || "" }; }); saveDraft(); } })) : null,
+  );
+}
+
+function viewCopy() {
+  const L = state.landing;
+  if (!L) return [h("h2", null, "Копірайт"), h("p", { class: "lead" }, "Ще не згенеровано.")];
+  return [
+    h("h2", null, L.name),
+    h("p", { class: "lead" }, "Перевірте й відредагуйте тексти. Кожну секцію можна переписати окремо."),
+    state.warnings.map((w) => h("div", { class: "note warn" }, w)),
+    L.open_questions && L.open_questions.length ? h("div", { class: "note warn" }, h("b", null, "Уточнити перед публікацією:"), h("ul", { style: "margin:6px 0 0;padding-left:18px" }, L.open_questions.map((q) => h("li", null, q)))) : null,
+    h("div", { class: "fld" }, h("span", null, "SEO title"), h("input", { type: "text", value: L.seo_title, oninput: (e) => { L.seo_title = e.target.value; saveDraft(); } })),
+    h("div", { class: "fld", style: "margin-bottom:12px" }, h("span", null, "Meta description"), h("textarea", { value: L.meta_description, oninput: (e) => { L.meta_description = e.target.value; saveDraft(); } })),
+    L.sections.map(sectionEditor),
+  ];
+}
+
+function imageSlots() {
+  const types = state.config.sectionTypes;
+  return state.landing.sections.map((s, i) => ({ s, i, spec: types[s.type] && types[s.type].image })).filter((x) => x.spec);
+}
+
+function viewImages() {
+  const cfg = state.config;
+  const slots = imageSlots();
+  if (!slots.length) return [h("h2", null, "Зображення"), h("p", { class: "lead" }, "У вибраних секціях немає місць під зображення.")];
+  const folders = state.brief.products.map((id) => cfg.products.find((p) => p.id === id)).filter(Boolean).map((p) => ({ key: "product:" + p.id, name: p.name }))
+    .concat(cfg.sharedFolders.map((f) => ({ key: "folder:" + f.id, name: f.name })));
+
+  return [
+    h("h2", null, "Зображення"),
+    h("p", { class: "lead" }, "Для кожного місця — фото з бібліотеки продукту (Google Drive) або AI-генерація в Magnific. Упаковку краще брати з бібліотеки: AI не відтворює етикетки точно."),
+    slots.map(({ s, i, spec }) => {
+      const ui = state.imageUi[i] = state.imageUi[i] || { tab: "drive", folder: folders[0] ? folders[0].key : "", library: null, prompt: s.image_prompt || "", aspect: spec.aspect, results: [] };
+      const chosen = state.images[i];
+      const loadLibrary = () => run("Завантажую бібліотеку…", async () => {
+        const [kind, id] = ui.folder.split(":");
+        const r = await api(`/api/library?${kind === "product" ? "product" : "folder"}=${encodeURIComponent(id)}`);
+        ui.library = r.images;
+      });
+      const generate = () => run("Генерую в Magnific… (до хвилини)", async () => {
+        const start = await api("/api/images/generate", { body: { prompt: ui.prompt, aspect: ui.aspect } });
+        for (let k = 0; k < 60; k++) {
+          await new Promise((r) => setTimeout(r, 3000));
+          const t = await api(`/api/images/task/${encodeURIComponent(start.taskId)}`);
+          if (t.status === "COMPLETED") { ui.results = t.images; return; }
+          if (t.status === "FAILED") throw new Error("Magnific не зміг згенерувати зображення. Спробуйте змінити prompt.");
+        }
+        throw new Error("Генерація триває задовго — спробуйте ще раз.");
+      });
+      return h("div", { class: "sec-edit" },
+        h("div", { class: "head" }, h("b", null, `${i + 1}. ${sectionLabel(s.type)}`), chosen ? h("img", { class: "thumb", src: chosen.preview }) : h("small", { class: "muted" }, "не вибрано")),
+        h("small", { class: "muted" }, spec.hint),
+        h("div", { class: "tabs" },
+          h("button", { class: "btn small " + (ui.tab === "drive" ? "" : "ghost"), onclick: () => { ui.tab = "drive"; render(); } }, "Бібліотека"),
+          h("button", { class: "btn small " + (ui.tab === "ai" ? "" : "ghost"), disabled: !cfg.integrations.magnific, onclick: () => { ui.tab = "ai"; render(); } }, "AI · Magnific"),
+          chosen ? h("button", { class: "btn small ghost", onclick: () => { delete state.images[i]; render(); } }, "Без зображення") : null),
+        ui.tab === "drive" ? [
+          h("div", { class: "row" },
+            h("select", { onchange: (e) => { ui.folder = e.target.value; ui.library = null; render(); } }, folders.map((f) => h("option", { value: f.key, selected: ui.folder === f.key }, f.name))),
+            h("button", { class: "btn small ghost", style: "flex:0", disabled: !cfg.integrations.drive, onclick: loadLibrary }, "Показати")),
+          !cfg.integrations.drive ? h("div", { class: "note warn" }, "Google Drive не підключений на сервері.") : null,
+          ui.library ? (ui.library.length ? h("div", { class: "grid", style: "margin-top:8px" }, ui.library.slice(0, 120).map((img) => {
+            const preview = mediaUrl(`/api/library/image/${img.id}?size=300`);
+            return h("img", { src: preview, title: `${img.folder ? img.folder + " / " : ""}${img.name}`, loading: "lazy",
+              class: chosen && chosen.fileId === img.id ? "sel" : "", onclick: () => { state.images[i] = { source: "drive", fileId: img.id, preview }; render(); } });
+          })) : h("div", { class: "note" }, "У цій папці немає зображень.")) : null,
+        ] : [
+          h("textarea", { value: ui.prompt, oninput: (e) => (ui.prompt = e.target.value) }),
+          h("div", { class: "row", style: "margin-top:8px" },
+            h("select", { onchange: (e) => (ui.aspect = e.target.value) }, cfg.aspects.map((a) => h("option", { value: a, selected: ui.aspect === a }, a))),
+            h("button", { class: "btn small accent", style: "flex:0;white-space:nowrap", onclick: generate }, "Згенерувати")),
+          ui.results.length ? h("div", { class: "grid", style: "margin-top:8px" }, ui.results.map((url) => {
+            const preview = mediaUrl(`/api/images/proxy?url=${encodeURIComponent(url)}`);
+            return h("img", { src: preview, class: chosen && chosen.url === url ? "sel" : "", onclick: () => { state.images[i] = { source: "ai", url, preview }; render(); } });
+          })) : null,
+        ],
+      );
+    }),
+  ];
+}
+
+function viewDone() {
+  const r = state.result || {};
+  const rep = r.report || {};
+  return [
+    h("h2", null, "Готово ✓"),
+    h("p", { class: "lead" }, `Макет і копірайт додано на сторінку «${r.pageName || ""}».`),
+    h("div", { class: "note" },
+      `Стилі тексту з бібліотеки: ${rep.styles || 0} · змінні кольорів: ${rep.variables || 0} · компоненти: ${rep.components || 0} · секцій із шаблонів файлу: ${rep.templates || 0}`),
+    (rep.fallbacks || []).map((f) => h("div", { class: "note warn" }, f)),
+    r.link ? h("p", null, h("a", { href: r.link, target: "_blank" }, "Посилання на макет")) : null,
+    r.doc ? h("div", { class: "note ok" }, "Google Doc для legal review: ", h("a", { href: r.doc, target: "_blank" }, "відкрити")) : null,
+    r.docError ? h("div", { class: "note err" }, `Google Doc не створено: ${r.docError}`) : null,
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Дії
+
+function briefPayload() {
+  return Object.assign({}, state.brief, { referenceText: undefined });
+}
+
+async function generateCopy() {
+  const b = state.brief;
+  let referenceText = b.referenceText || "";
+  if (b.referenceTakes.length) referenceText += `\nВзяти з референсу: ${b.referenceTakes.join(", ")}`;
+  const r = await api("/api/copy/generate", { body: { brief: briefPayload(), referenceText } });
+  state.landing = r.landing;
+  state.warnings = r.warnings || [];
+  state.images = {}; state.imageUi = {};
+  saveDraft();
+  state.step = "copy";
+}
+
+let buildResolve, buildReject;
+async function build() {
+  const images = {};
+  const entries = Object.entries(state.images);
+  for (let k = 0; k < entries.length; k++) {
+    const [idx, img] = entries[k];
+    state.busy = `Завантажую зображення ${k + 1}/${entries.length}…`; render();
+    images[idx] = img.source === "drive"
+      ? await api(`/api/library/image/${img.fileId}?size=2400`, { raw: true })
+      : await api(`/api/images/proxy?url=${encodeURIComponent(img.url)}`, { raw: true });
+  }
+  state.busy = "Збираю макет у Figma…"; render();
+  const result = await new Promise((resolve, reject) => {
+    buildResolve = resolve; buildReject = reject;
+    post({ type: "build", payload: { brief: briefPayload(), landing: state.landing, images, destination: state.destination } });
+  });
+  if (state.destination.exportDoc && state.config.integrations.drive) {
+    state.busy = "Створюю Google Doc для legal…"; render();
+    try {
+      const doc = await api("/api/copy/gdoc", { body: { landing: state.landing, brief: briefPayload(), figmaUrl: result.link, folderId: state.destination.gdocFolderId || undefined } });
+      result.doc = doc.url;
+    } catch (e) { result.docError = e.message; }
+  }
+  state.result = result;
+  state.step = "done";
+}
+
+let templatesResolve;
+async function createTemplates() {
+  await new Promise((resolve) => { templatesResolve = resolve; post({ type: "create-templates", sectionTypes: Object.keys(state.config.sectionTypes) }); });
+}
+
+async function loadConfig() {
+  state.config = await api("/api/config");
+  if (!state.brief.sections.length) state.brief.sections = state.config.landingTypes[state.brief.landingType].sections.slice();
+}
+
+// ---------------------------------------------------------------------------
+// Рендер
+
+function canNext() {
+  const b = state.brief;
+  if (state.step === "topic") return b.products.length > 0 && (b.topic.trim() || b.offerName.trim());
+  if (state.step === "content") return b.sections.length > 0;
+  if (state.step === "destination") return state.destination.formats.length > 0;
+  return true;
+}
+
+function footer() {
+  const f = document.getElementById("footer");
+  f.innerHTML = "";
+  if (state.busy) { f.appendChild(h("div", { class: "muted" }, h("span", { class: "spinner" }), state.busy)); return; }
+  if (state.step === "settings") {
+    f.append(h("span"), h("button", { class: "btn", onclick: () => run("Підключаюсь…", async () => {
+      post({ type: "save-settings", settings: state.settings });
+      await loadConfig();
+      state.step = state.landing ? "copy" : "topic";
+    }) }, "Зберегти й підключитись"));
+    return;
+  }
+  const i = STEPS.indexOf(state.step);
+  const back = i > 0 && state.step !== "done" ? h("button", { class: "btn ghost", onclick: () => setStep(STEPS[i - 1]) }, "Назад") : h("span");
+  let next;
+  if (state.step === "destination") next = h("button", { class: "btn accent", disabled: !canNext(), onclick: () => run("Пишу копірайт у тоні Perla… (1–2 хв)", generateCopy) }, state.landing ? "Згенерувати заново" : "Згенерувати копірайт");
+  else if (state.step === "copy") next = h("div", { class: "row", style: "flex:0" },
+    h("button", { class: "btn ghost", onclick: () => setStep("destination") }, "← Бриф"),
+    h("button", { class: "btn", onclick: () => setStep("images") }, "Далі: зображення"));
+  else if (state.step === "images") next = h("button", { class: "btn accent", onclick: () => run("Збираю…", build) }, "Зібрати макет у Figma");
+  else if (state.step === "done") next = h("button", { class: "btn ghost", onclick: () => { state.landing = null; state.result = null; state.images = {}; saveDraft(); setStep("topic"); } }, "Новий бриф");
+  else next = h("button", { class: "btn", disabled: !canNext(), onclick: () => setStep(STEPS[i + 1]) }, "Далі");
+  if (state.step === "destination" && state.landing) {
+    f.append(back, h("div", { class: "row", style: "flex:0" }, h("button", { class: "btn ghost", onclick: () => setStep("copy") }, "До копірайту"), next));
+  } else f.append(back, next);
+}
+
+function render() {
+  document.getElementById("fileName").textContent = state.fileName;
+  const steps = document.getElementById("steps");
+  steps.innerHTML = "";
+  const idx = STEPS.indexOf(state.step);
+  STEPS.forEach((s, i) => steps.appendChild(h("span", { class: i < idx ? "on" : i === idx ? "cur" : "", title: STEP_TITLES[s] })));
+
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  let view;
+  if (state.step === "settings" || !state.config) view = viewSettings();
+  else view = { topic: viewTopic, reference: viewReference, content: viewContent, destination: viewDestination, copy: viewCopy, images: viewImages, done: viewDone }[state.step]();
+  if (state.error) app.appendChild(h("div", { class: "note err" }, state.error));
+  [].concat(view).flat(Infinity).forEach((n) => n && app.appendChild(n));
+  footer();
+}
+
+document.getElementById("gear").onclick = () => setStep("settings");
+
+// ---------------------------------------------------------------------------
+// Повідомлення з main thread
+
+window.onmessage = async (event) => {
+  const msg = event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === "init") {
+    state.settings = Object.assign(state.settings, msg.settings);
+    state.pages = msg.pages; state.currentPageId = msg.currentPageId; state.fileName = msg.fileName; state.templates = msg.templates;
+    post({ type: "load-draft" });
+  } else if (msg.type === "draft") {
+    if (msg.draft) {
+      Object.assign(state.brief, msg.draft.brief || {});
+      Object.assign(state.destination, msg.draft.destination || {});
+      state.landing = msg.draft.landing || null;
+      if (!state.pages.some((p) => p.id === state.destination.pageId)) state.destination.pageId = "";
+    }
+    if (state.settings.serverUrl && state.settings.token) {
+      await run("Підключаюсь до сервера…", async () => { await loadConfig(); state.step = "topic"; });
+      if (!state.config) state.step = "settings";
+      render();
+    } else { state.step = "settings"; render(); }
+  } else if (msg.type === "reference") {
+    if (msg.error) { state.error = msg.error; }
+    else { state.brief.referenceText = msg.text; state.brief.referenceFrameName = msg.name; saveDraft(); }
+    render();
+  } else if (msg.type === "progress") {
+    state.busy = `Збираю макет у Figma… ${msg.done}/${msg.total}`; footer();
+  } else if (msg.type === "built") {
+    if (buildResolve) buildResolve(msg);
+  } else if (msg.type === "templates-created") {
+    state.templates = state.templates.concat(new Array(msg.count).fill("tpl"));
+    if (templatesResolve) templatesResolve();
+  } else if (msg.type === "error") {
+    if (buildReject) { buildReject(new Error(msg.error)); buildReject = null; }
+    else { state.error = msg.error; state.busy = ""; render(); }
+  }
+};
+
+render();
+post({ type: "init" });
+</script>
+</body>
+</html>

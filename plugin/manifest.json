@@ -1,0 +1,15 @@
+{
+  "name": "Perla Landing Builder",
+  "id": "perla-landing-builder",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "enablePrivatePluginApi": true,
+  "networkAccess": {
+    "allowedDomains": ["*"],
+    "reasoning": "Плагін звертається до внутрішнього API команди Perla (адреса задається в налаштуваннях): генерація копірайту, Magnific, бібліотека фото з Google Drive.",
+    "devAllowedDomains": ["http://localhost:8787"]
+  }
+}
